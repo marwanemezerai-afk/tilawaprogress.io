@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4b3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tilāwa">
+<meta name="format-detection" content="telephone=no">
+<title>Tilāwa</title>
+<meta name="claude:search" content="Application pour mémoriser et réviser le Coran : texte arabe, phonétique et traduction française, audio d'un récitateur avec repères par verset et répétition, suivi de la progression par sourate et par juz. Style zellige vert émeraude, safran et cobalt.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preload" href="fonts/amiri-quran-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <section class="view" id="v-nav"></section>
+  <section class="view" id="v-read"></section>
+  <section class="view" id="v-prog"></section>
+  <section class="view" id="v-taj"></section>
+</div>
+
+<!-- Verset sélectionné -->
+<div id="sheet" hidden></div>
+
+<!-- Lecteur audio : une ligne, se déplie pour les réglages -->
+<div id="player" hidden>
+  <div class="pl-row">
+    <button class="pl-play" data-act="play" aria-label="Lecture"><svg class="f" viewBox="0 0 24 24" id="pl-icon"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <button class="pl-info" data-act="expand" aria-label="Afficher les réglages audio">
+      <span class="pl-t" id="pl-t">—</span>
+      <span class="pl-mini"><i id="pl-mini"></i></span>
+    </button>
+    <button class="pl-exp" data-act="expand" aria-label="Afficher les réglages audio"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  </div>
+  <div class="pl-more">
+    <div class="pl-bar" id="pl-bar"><div class="pl-fill" id="pl-fill"></div><div class="pl-ticks" id="pl-ticks"></div><div class="pl-thumb" id="pl-thumb"></div></div>
+    <div class="pl-times"><span id="pl-cur">0:00</span><span id="pl-dur">0:00</span></div>
+    <div class="pl-ctrls">
+      <button data-act="prev" aria-label="Verset précédent"><svg class="f" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button data-act="back" aria-label="Reculer de 5 secondes"><svg class="f" viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="16.3" text-anchor="middle" font-size="6.5" font-weight="700" font-family="system-ui">5</text></svg></button>
+      <button data-act="fwd" aria-label="Avancer de 5 secondes"><svg class="f" viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="16.3" text-anchor="middle" font-size="6.5" font-weight="700" font-family="system-ui">5</text></svg></button>
+      <button data-act="next" aria-label="Verset suivant"><svg class="f" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="pl-line"><span class="k">Vitesse</span><input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="1" aria-label="Vitesse de lecture"><span class="v" id="rate-v">×1</span></div>
+    <div class="pl-line" id="pl-loop-line"></div>
+    <div class="pl-line"><span class="k">Audio</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="pl-file">—</span><button class="lnk" data-act="import">Changer</button></div>
+  </div>
+</div>
+
+<nav id="tabs" aria-label="Navigation">
+  <button data-tab="nav" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg><span>Coran</span></button>
+  <button data-tab="read"><svg class="i" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg><span>Lecture</span></button>
+  <button data-tab="prog"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 4.2L19 6l-1.2 4.4L22 12l-4.2 1.6L19 18l-4.4-1.2L12 21l-2.6-4.2L5 18l1.2-4.4L2 12l4.2-1.6L5 6l4.4 1.2z"/></svg><span>Progrès</span></button>
+  <button data-tab="taj"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg><span>Tajwīd</span></button>
+</nav>
+
+<div id="dlg" hidden role="dialog" aria-modal="true"><div class="box"><p id="dlg-t"></p><div class="row2"><button class="btn ghost" id="dlg-no">Annuler</button><button class="btn pri" id="dlg-ok">Continuer</button></div></div></div>
+<input type="file" id="f-audio" accept="audio/*,.m4a,.mp3,.aac,.wav,.caf,.ogg,.flac,.opus" hidden>
+<input type="file" id="f-backup" accept="application/json,.json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
